@@ -1,0 +1,353 @@
+/* ============================================
+   OPTICA EYEWEAR - Global Styles
+   ============================================ */
+
+/* ============================================
+   COLOR PALETTES - Uncomment the one you want
+   ============================================ */
+
+/* PALETTE 1: Warm Earth (ACTIVE) */
+:root {
+  --primary: #213448;
+  --secondary: #547792;
+  --accent: #94B4C1;
+  --light: #EAE0CF;
+  --background: #FFF8F0;
+  --text-dark: #213448;
+  --text-light: #FFFFFF;
+  --card-bg: #FFFFFF;
+  --shadow: rgba(33, 52, 72, 0.15);
+  --gradient-start: #213448;
+  --gradient-end: #547792;
+}
+
+[data-theme="dark"] {
+  --primary: #94B4C1;
+  --secondary: #547792;
+  --accent: #EAE0CF;
+  --light: #213448;
+  --background: #0F1A24;
+  --text-dark: #EAE0CF;
+  --text-light: #0F1A24;
+  --card-bg: #1A2E3D;
+  --shadow: rgba(0, 0, 0, 0.4);
+  --gradient-start: #547792;
+  --gradient-end: #94B4C1;
+}
+
+/* PALETTE 2: Coffee Brown
+:root {
+  --primary: #3E2723;
+  --secondary: #8D6E63;
+  --accent: #D4A373;
+  --light: #FFE0B2;
+  --background: #FFF3E0;
+  --text-dark: #3E2723;
+  --text-light: #FFFFFF;
+  --card-bg: #FFFFFF;
+  --shadow: rgba(62, 39, 35, 0.15);
+  --gradient-start: #3E2723;
+  --gradient-end: #8D6E63;
+}
+
+[data-theme="dark"] {
+  --primary: #D4A373;
+  --secondary: #8D6E63;
+  --accent: #FFE0B2;
+  --light: #3E2723;
+  --background: #1A1210;
+  --text-dark: #FFE0B2;
+  --text-light: #1A1210;
+  --card-bg: #2D1F1A;
+  --shadow: rgba(0, 0, 0, 0.4);
+  --gradient-start: #8D6E63;
+  --gradient-end: #D4A373;
+}
+*/
+
+/* PALETTE 3: Noir Elegance
+:root {
+  --primary: #0A0908;
+  --secondary: #22333B;
+  --accent: #C6AC8E;
+  --light: #EAE0D5;
+  --background: #F8F4EF;
+  --text-dark: #0A0908;
+  --text-light: #FFFFFF;
+  --card-bg: #FFFFFF;
+  --shadow: rgba(10, 9, 8, 0.15);
+  --gradient-start: #0A0908;
+  --gradient-end: #22333B;
+}
+
+[data-theme="dark"] {
+  --primary: #C6AC8E;
+  --secondary: #5E503F;
+  --accent: #EAE0D5;
+  --light: #22333B;
+  --background: #0A0908;
+  --text-dark: #EAE0D5;
+  --text-light: #0A0908;
+  --card-bg: #151210;
+  --shadow: rgba(0, 0, 0, 0.5);
+  --gradient-start: #22333B;
+  --gradient-end: #5E503F;
+}
+*/
+
+/* PALETTE 4: Ocean Mist
+:root {
+  --primary: #1B3A4B;
+  --secondary: #4A6670;
+  --accent: #7FB3D5;
+  --light: #D4E5ED;
+  --background: #F0F7FA;
+  --text-dark: #1B3A4B;
+  --text-light: #FFFFFF;
+  --card-bg: #FFFFFF;
+  --shadow: rgba(27, 58, 75, 0.15);
+  --gradient-start: #1B3A4B;
+  --gradient-end: #4A6670;
+}
+
+[data-theme="dark"] {
+  --primary: #7FB3D5;
+  --secondary: #4A6670;
+  --accent: #D4E5ED;
+  --light: #1B3A4B;
+  --background: #0D1D26;
+  --text-dark: #D4E5ED;
+  --text-light: #0D1D26;
+  --card-bg: #152A36;
+  --shadow: rgba(0, 0, 0, 0.4);
+  --gradient-start: #4A6670;
+  --gradient-end: #7FB3D5;
+}
+*/
+
+/* PALETTE 5: Forest Sage
+:root {
+  --primary: #2D3A2E;
+  --secondary: #5C745D;
+  --accent: #A4BE7B;
+  --light: #E5EFDC;
+  --background: #F5F9F2;
+  --text-dark: #2D3A2E;
+  --text-light: #FFFFFF;
+  --card-bg: #FFFFFF;
+  --shadow: rgba(45, 58, 46, 0.15);
+  --gradient-start: #2D3A2E;
+  --gradient-end: #5C745D;
+}
+
+[data-theme="dark"] {
+  --primary: #A4BE7B;
+  --secondary: #5C745D;
+  --accent: #E5EFDC;
+  --light: #2D3A2E;
+  --background: #151A15;
+  --text-dark: #E5EFDC;
+  --text-light: #151A15;
+  --card-bg: #1F271F;
+  --shadow: rgba(0, 0, 0, 0.4);
+  --gradient-start: #5C745D;
+  --gradient-end: #A4BE7B;
+}
+*/
+
+/* ============================================
+   GLOBAL RESET & BASE STYLES
+   ============================================ */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--background);
+  color: var(--text-dark);
+  line-height: 1.6;
+  transition: background-color 0.4s ease, color 0.4s ease;
+  overflow-x: hidden;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: inherit;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+/* ============================================
+   TYPOGRAPHY
+   ============================================ */
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: clamp(3rem, 8vw, 7rem);
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: clamp(2rem, 5vw, 4rem);
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+/* ============================================
+   UTILITY CLASSES
+   ============================================ */
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  color: var(--text-light);
+  padding: 1rem 2.5rem;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  display: inline-block;
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px var(--shadow);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--primary);
+  padding: 1rem 2.5rem;
+  border: 2px solid var(--primary);
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  display: inline-block;
+}
+
+.btn-secondary:hover {
+  background: var(--primary);
+  color: var(--text-light);
+}
+
+/* ============================================
+   SCROLLBAR STYLING
+   ============================================ */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--light);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--secondary);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* ============================================
+   SELECTION STYLING
+   ============================================ */
+
+::selection {
+  background: var(--accent);
+  color: var(--text-dark);
+}
+
+/* ============================================
+   FONT IMPORT
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
