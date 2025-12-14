@@ -9,7 +9,7 @@ import styles from '../styles/Header.module.css';
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, mounted } = useTheme();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -76,27 +76,29 @@ export default function Header() {
             whileTap={{ scale: 0.9 }}
             transition={{ duration: 0.3 }}
           >
-            <AnimatePresence mode="wait">
-              {theme === 'light' ? (
-                <motion.span
-                  key="sun"
-                  initial={{ rotate: -180, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ rotate: 180, opacity: 0 }}
-                >
-                  <BsSunFill />
-                </motion.span>
-              ) : (
-                <motion.span
-                  key="moon"
-                  initial={{ rotate: 180, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ rotate: -180, opacity: 0 }}
-                >
-                  <BsMoonFill />
-                </motion.span>
-              )}
-            </AnimatePresence>
+            {mounted && (
+              <AnimatePresence mode="wait">
+                {theme === 'light' ? (
+                  <motion.span
+                    key="sun"
+                    initial={{ rotate: -180, opacity: 0 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    exit={{ rotate: 180, opacity: 0 }}
+                  >
+                    <BsSunFill />
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="moon"
+                    initial={{ rotate: 180, opacity: 0 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    exit={{ rotate: -180, opacity: 0 }}
+                  >
+                    <BsMoonFill />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            )}
           </motion.button>
 
           <motion.button

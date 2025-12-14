@@ -1,9 +1,6 @@
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { BsArrowRight } from 'react-icons/bs';
-import { GiSunglasses, GiSpectacleLenses } from 'react-icons/gi';
-import { TbGlasses, TbGlassOff } from 'react-icons/tb';
-import { RiGlassesLine } from 'react-icons/ri';
+import { BsArrowRight, BsSquare, BsCircle, BsHexagon, BsDiamond } from 'react-icons/bs';
 import styles from '../styles/TypeCategory.module.css';
 
 const types = [
@@ -11,28 +8,28 @@ const types = [
     id: 'aviator',
     title: 'Aviator',
     count: '80+ Options',
-    icon: <GiSunglasses />,
+    icon: <BsDiamond />,
     href: '/products?type=aviator'
   },
   {
     id: 'wayfarer',
     title: 'Wayfarer',
     count: '65+ Options',
-    icon: <TbGlasses />,
+    icon: <BsHexagon />,
     href: '/products?type=wayfarer'
   },
   {
     id: 'round',
     title: 'Round',
     count: '55+ Options',
-    icon: <RiGlassesLine />,
+    icon: <BsCircle />,
     href: '/products?type=round'
   },
   {
     id: 'rectangle',
     title: 'Rectangle',
     count: '90+ Options',
-    icon: <GiSpectacleLenses />,
+    icon: <BsSquare />,
     href: '/products?type=rectangle'
   }
 ];
