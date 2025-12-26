@@ -64,7 +64,7 @@ export default function SubcategoryPage() {
   return (
     <>
       <Head>
-        <title>{subcategoryTitle} {categoryTitle} - OPTICA</title>
+        <title>{subcategoryTitle} {categoryTitle} - Trio Eyewear</title>
       </Head>
       
       <Layout>

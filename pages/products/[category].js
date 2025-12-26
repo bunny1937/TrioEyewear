@@ -111,7 +111,7 @@ export default function CategoryPage() {
   return (
     <>
       <Head>
-        <title>{config.title} - OPTICA</title>
+        <title>{config.title} - Trio Eyewear</title>
       </Head>
       
       <Layout>

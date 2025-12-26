@@ -20,7 +20,7 @@ export default function Footer() {
           >
             <h3>
               <span className={styles.logoIcon}><BsEyeglasses /></span>
-              OPTICA
+              Trio Eyewear
             </h3>
             <p>
               Discover the world through our premium eyewear collection. 
@@ -104,7 +104,7 @@ export default function Footer() {
           transition={{ duration: 0.5, delay: 0.4 }}
         >
           <p className={styles.copyright}>
-            &copy; {new Date().getFullYear()} OPTICA. All rights reserved.
+            &copy; {new Date().getFullYear()} Trio Eyewear. All rights reserved.
           </p>
           <div className={styles.bottomLinks}>
             <Link href="#" className={styles.bottomLink}>Privacy Policy</Link>

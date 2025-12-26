@@ -8,7 +8,7 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     setMounted(true);
-    const savedTheme = localStorage.getItem('optica-theme');
+    const savedTheme = localStorage.getItem('Trio Eyewear-theme');
     if (savedTheme) {
       setTheme(savedTheme);
       document.documentElement.setAttribute('data-theme', savedTheme);
@@ -18,7 +18,7 @@ export function ThemeProvider({ children }) {
   const toggleTheme = () => {
     const newTheme = theme === 'light' ? 'dark' : 'light';
     setTheme(newTheme);
-    localStorage.setItem('optica-theme', newTheme);
+    localStorage.setItem('Trio Eyewear-theme', newTheme);
     document.documentElement.setAttribute('data-theme', newTheme);
   };
 

@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   BsEyeglasses, BsGrid, BsBox, BsImage, BsGear, 
   BsPlus, BsPencil, BsTrash, BsX, BsBoxArrowRight,
-  BsDatabase
+  BsDatabase, BsCloudUpload, BsInfoCircle, BsShieldCheck
 } from 'react-icons/bs';
 import styles from '../../styles/Admin.module.css';
 
@@ -18,6 +18,8 @@ export default function AdminDashboard() {
   const [products, setProducts] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const [usageData, setUsageData] = useState(null);
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -28,7 +30,8 @@ export default function AdminDashboard() {
     gender: 'unisex',
     frameShape: '',
     isNew: false,
-    featured: false
+    featured: false,
+    image: ''
   });
 
   useEffect(() => {
@@ -36,8 +39,51 @@ export default function AdminDashboard() {
     if (loggedIn === 'true') {
       setIsLoggedIn(true);
       fetchProducts();
+      fetchUsage();
     }
   }, []);
+
+  const fetchUsage = async () => {
+    try {
+      const res = await fetch('/api/admin/usage');
+      const data = await res.json();
+      if (data.success) setUsageData(data);
+    } catch (error) {
+      console.error('Error fetching usage:', error);
+    }
+  };
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (file.size > 350 * 1024) {
+      alert('File size exceeds 350KB limit.');
+      return;
+    }
+
+    setUploading(true);
+    const uploadFormData = new FormData();
+    uploadFormData.append('image', file);
+
+    try {
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        body: uploadFormData,
+      });
+      const data = await res.json();
+      if (data.success) {
+        setFormData({ ...formData, image: data.secure_url });
+        fetchUsage();
+      } else {
+        alert(data.message || 'Upload failed');
+      }
+    } catch (error) {
+      alert('Upload error');
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const handleLogin = (e) => {
     e.preventDefault();
@@ -167,7 +213,7 @@ export default function AdminDashboard() {
     return (
       <>
         <Head>
-          <title>Admin Login - OPTICA</title>
+          <title>Admin Login - TrioEyewear</title>
         </Head>
         <div className={styles.adminPage}>
           <div className={styles.loginContainer}>
@@ -208,14 +254,14 @@ export default function AdminDashboard() {
   return (
     <>
       <Head>
-        <title>Admin Dashboard - OPTICA</title>
+        <title>Admin Dashboard - TrioEyewear</title>
       </Head>
       <div className={styles.adminPage}>
         <div className={styles.dashboard}>
           <aside className={styles.sidebar}>
             <div className={styles.sidebarLogo}>
               <BsEyeglasses />
-              <span>OPTICA</span>
+              <span>TrioEyewear</span>
             </div>
             <nav className={styles.sidebarNav}>
               <div 
@@ -277,19 +323,43 @@ export default function AdminDashboard() {
                 <h3>{products.length}</h3>
                 <p>Total Products</p>
               </div>
-              <div className={styles.statCard}>
-                <h3>{products.filter(p => p.category === 'power').length}</h3>
-                <p>Power Glasses</p>
-              </div>
-              <div className={styles.statCard}>
-                <h3>{products.filter(p => p.category === 'sunglasses').length}</h3>
-                <p>Sunglasses</p>
-              </div>
-              <div className={styles.statCard}>
-                <h3>{products.filter(p => p.featured).length}</h3>
-                <p>Featured</p>
-              </div>
+              {usageData && (
+                <div className={`${styles.statCard} ${usageData.forecast.isBlocked ? styles.blocked : ''}`}>
+                  <div className={styles.usageInfo}>
+                    <p>Usage: <strong>{usageData.forecast.maxPercent.toFixed(1)}%</strong></p>
+                    <div className={styles.progressBar}>
+                      <div 
+                        className={styles.progressFill} 
+                        style={{ 
+                          width: `${usageData.forecast.maxPercent}%`,
+                          backgroundColor: usageData.forecast.maxPercent > 75 ? '#ff4d4d' : usageData.forecast.maxPercent > 50 ? '#ffad33' : '#4CAF50'
+                        }}
+                      ></div>
+                    </div>
+                  </div>
+                  <p className={styles.forecastText}>
+                    {usageData.forecast.isBlocked ? '🔴 UPLOAD BLOCKED (>75%)' : usageData.forecast.maxPercent > 50 ? '🟡 WARNING: Near Limit' : '🟢 SAFE'}
+                  </p>
+                </div>
+              )}
             </div>
+
+            {activeTab === 'settings' && (
+              <div className={styles.settingsPanel}>
+                <h2>Cloudinary Governance Blueprint</h2>
+                <div className={styles.blueprintCard}>
+                  <p><BsShieldCheck /> <strong>Max Allowed:</strong> 75% of Free Tier</p>
+                  <p><BsInfoCircle /> <strong>Current Bandwidth:</strong> {usageData?.stats.bandwidth.toFixed(2)} MB</p>
+                  <p><BsInfoCircle /> <strong>Current Storage:</strong> {usageData?.stats.storage.toFixed(2)} MB</p>
+                  <p><BsInfoCircle /> <strong>Transformations:</strong> {usageData?.stats.transformations}</p>
+                  <div className={styles.forecastBox}>
+                    <h4>Forecast Panel</h4>
+                    <p>Estimating ~0.3MB bandwidth per view.</p>
+                    <p>1 upload adds 1 transformation + storage.</p>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {activeTab === 'products' && (
               <div className={styles.tableContainer}>
@@ -363,6 +433,24 @@ export default function AdminDashboard() {
                 </div>
 
                 <form onSubmit={handleSubmit}>
+                  <div className={styles.formGroup}>
+                    <label>Product Image (Max 350KB, WebP only)</label>
+                    <div className={styles.imageUploadArea}>
+                      {formData.image ? (
+                        <div className={styles.previewContainer}>
+                          <img src={formData.image} alt="Preview" className={styles.imagePreview} />
+                          <button type="button" onClick={() => setFormData({...formData, image: ''})} className={styles.removeImg}>Remove</button>
+                        </div>
+                      ) : (
+                        <label className={styles.uploadPlaceholder}>
+                          <input type="file" accept="image/*" onChange={handleImageUpload} hidden disabled={uploading} />
+                          <BsCloudUpload />
+                          <span>{uploading ? 'Uploading...' : 'Click to upload'}</span>
+                        </label>
+                      )}
+                    </div>
+                  </div>
+
                   <div className={styles.formGroup}>
                     <label>Product Name</label>
                     <input

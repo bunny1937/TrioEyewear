@@ -1,0 +1,13 @@
+{
+  "extends": ["next/core-web-vitals"],
+  "rules": {
+    "no-unused-vars": "error",
+    "eqeqeq": "error",
+    "react-hooks/exhaustive-deps": "warn",
+
+    "no-console": "off",
+    "comma-dangle": "off",
+    "quotes": "off",
+    "semi": "off"
+  }
+}

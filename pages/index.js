@@ -40,6 +40,8 @@ export default function Home() {
           const powerData = await powerRes.json();
           if (powerData.products && powerData.products.length > 0) {
             setPowerProducts(powerData.products);
+          } else {
+            setPowerProducts([]); // No fallback to demo if DB is empty but connected
           }
         }
         
@@ -47,10 +49,13 @@ export default function Home() {
           const sunglassesData = await sunglassesRes.json();
           if (sunglassesData.products && sunglassesData.products.length > 0) {
             setSunglassesProducts(sunglassesData.products);
+          } else {
+            setSunglassesProducts([]);
           }
         }
       } catch (error) {
-        console.log('Using demo products');
+        setPowerProducts([]);
+        setSunglassesProducts([]);
       }
     };
 
@@ -60,7 +65,7 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>OPTICA - Premium Eyewear Collection</title>
+        <title>TrioEyewear - Premium Eyewear Collection</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
       

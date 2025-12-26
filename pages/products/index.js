@@ -3,7 +3,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { motion } from 'framer-motion';
-import { BsEyeglasses, BsSunglasses, BsChevronRight } from 'react-icons/bs';
+import { BsEyeglasses, BsChevronRight } from 'react-icons/bs';
 import { GiSunglasses } from 'react-icons/gi';
 import Layout from '../../components/Layout';
 import ProductCard from '../../components/ProductCard';
@@ -69,7 +69,7 @@ export default function Products() {
   return (
     <>
       <Head>
-        <title>All Eyewear - OPTICA</title>
+        <title>All Eyewear - Trio Eyewear</title>
       </Head>
       
       <Layout>

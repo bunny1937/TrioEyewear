@@ -41,7 +41,7 @@ export default function Header() {
             whileTap={{ scale: 0.95 }}
           >
             <span className={styles.logoIcon}><BsEyeglasses /></span>
-            <span className={styles.logoText}>OPTICA</span>
+            <span className={styles.logoText}>Trio Eyewear</span>
           </motion.div>
         </Link>
 

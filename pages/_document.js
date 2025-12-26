@@ -5,7 +5,7 @@ export default function Document() {
     <Html lang="en">
       <Head>
         <link rel="icon" href="/favicon.ico" />
-        <meta name="description" content="OPTICA - Premium Eyewear Collection" />
+        <meta name="description" content="Trio Eyewear - Premium Eyewear Collection" />
       </Head>
       <body>
         <Main />
