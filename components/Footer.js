@@ -28,10 +28,18 @@ export default function Footer() {
               you see and be seen differently.
             </p>
             <div className={styles.socialLinks}>
-              <a href="#" className={styles.socialLink}><BsInstagram /></a>
-              <a href="#" className={styles.socialLink}><BsFacebook /></a>
-              <a href="#" className={styles.socialLink}><BsTwitter /></a>
-              <a href="#" className={styles.socialLink}><BsYoutube /></a>
+              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className={styles.socialLink}>
+                <BsInstagram />
+              </a>
+              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className={styles.socialLink}>
+                <BsFacebook />
+              </a>
+              <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className={styles.socialLink}>
+                <BsTwitter />
+              </a>
+              <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className={styles.socialLink}>
+                <BsYoutube />
+              </a>
             </div>
           </motion.div>
 
@@ -45,7 +53,6 @@ export default function Footer() {
             <h4>Shop</h4>
             <div className={styles.footerLinks}>
               <Link href="/products" className={styles.footerLink}>All Eyewear</Link>
-              <Link href="/products/power" className={styles.footerLink}>Power Glasses</Link>
               <Link href="/products/sunglasses" className={styles.footerLink}>Sunglasses</Link>
               <Link href="/products?featured=true" className={styles.footerLink}>Featured</Link>
               <Link href="/products?new=true" className={styles.footerLink}>New Arrivals</Link>
@@ -61,11 +68,11 @@ export default function Footer() {
           >
             <h4>Support</h4>
             <div className={styles.footerLinks}>
-              <Link href="#" className={styles.footerLink}>Contact Us</Link>
-              <Link href="#" className={styles.footerLink}>FAQs</Link>
-              <Link href="#" className={styles.footerLink}>Shipping Info</Link>
-              <Link href="#" className={styles.footerLink}>Returns</Link>
-              <Link href="#" className={styles.footerLink}>Size Guide</Link>
+              <Link href="/contact" className={styles.footerLink}>Contact Us</Link>
+              <Link href="/faq" className={styles.footerLink}>FAQs</Link>
+              <Link href="/shipping" className={styles.footerLink}>Shipping Info</Link>
+              <Link href="/returns" className={styles.footerLink}>Returns</Link>
+              <Link href="/size-guide" className={styles.footerLink}>Size Guide</Link>
             </div>
           </motion.div>
 
@@ -107,8 +114,8 @@ export default function Footer() {
             &copy; {new Date().getFullYear()} Trio Eyewear. All rights reserved.
           </p>
           <div className={styles.bottomLinks}>
-            <Link href="#" className={styles.bottomLink}>Privacy Policy</Link>
-            <Link href="#" className={styles.bottomLink}>Terms of Service</Link>
+            <Link href="/privacy" className={styles.bottomLink}>Privacy Policy</Link>
+            <Link href="/terms" className={styles.bottomLink}>Terms of Service</Link>
             <Link href="/admin" className={styles.bottomLink}>Admin</Link>
           </div>
         </motion.div>

@@ -10,7 +10,7 @@ const categories = [
     count: '200+ Styles',
     icon: <BsGenderMale />,
     gradient: 'linear-gradient(135deg, #213448, #547792)',
-    href: '/products?gender=men'
+    href: '/products/sunglasses?gender=men'
   },
   {
     id: 'women',
@@ -18,7 +18,7 @@ const categories = [
     count: '250+ Styles',
     icon: <BsGenderFemale />,
     gradient: 'linear-gradient(135deg, #8D6E63, #D4A373)',
-    href: '/products?gender=women'
+    href: '/products/sunglasses?gender=women'
   },
   {
     id: 'unisex',
@@ -26,7 +26,7 @@ const categories = [
     count: '150+ Styles',
     icon: <BsPeople />,
     gradient: 'linear-gradient(135deg, #5E503F, #C6AC8E)',
-    href: '/products?gender=unisex'
+    href: '/products/sunglasses?gender=unisex'
   }
 ];
 

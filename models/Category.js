@@ -19,7 +19,7 @@ const CategorySchema = new mongoose.Schema({
   },
   parentCategory: {
     type: String,
-    enum: ['power', 'sunglasses', 'gender', 'type', null],
+    enum: ['sunglasses', 'gender', 'type', null],
     default: null
   },
   isActive: {

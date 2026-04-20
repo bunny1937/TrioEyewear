@@ -14,7 +14,8 @@ const AdminSchema = new mongoose.Schema({
   email: {
     type: String,
     required: true,
-    unique: true
+    unique: true,
+    lowercase: true
   },
   role: {
     type: String,
@@ -24,6 +25,12 @@ const AdminSchema = new mongoose.Schema({
   isActive: {
     type: Boolean,
     default: true
+  },
+  sessionToken: {
+    type: String
+  },
+  sessionExpiry: {
+    type: Date
   }
 }, {
   timestamps: true

@@ -17,17 +17,16 @@ const ProductSchema = new mongoose.Schema({
   originalPrice: {
     type: Number
   },
-  image: {
+  product_img: {
     type: String,
     required: true
   },
-  images: [{
-    type: String
-  }],
   category: {
     type: String,
     required: true,
-    enum: ['power', 'sunglasses']
+    enum: ['sunglasses'],
+      default: 'sunglasses'
+
   },
   subcategory: {
     type: String,
@@ -38,17 +37,60 @@ const ProductSchema = new mongoose.Schema({
     enum: ['men', 'women', 'unisex'],
     default: 'unisex'
   },
-  frameType: {
-    type: String
-  },
   frameShape: {
     type: String
   },
   frameMaterial: {
     type: String
   },
-  color: {
+  frameColor: {
     type: String
+  },
+  lensColor: {
+    type: String
+  },
+  lensType: {
+    type: String
+  },
+  lensMaterial: {
+    type: String
+  },
+  uvProtection: {
+    type: String,
+    default: 'UV400'
+  },
+  polarized: {
+    type: Boolean,
+    default: false
+  },
+  frameWidth: {
+    type: Number
+  },
+  lensWidth: {
+    type: Number
+  },
+  lensHeight: {
+    type: Number
+  },
+  bridgeWidth: {
+    type: Number
+  },
+  templeLength: {
+    type: Number
+  },
+  weight: {
+    type: Number
+  },
+  brand: {
+    type: String
+  },
+  model: {
+    type: String
+  },
+  sku: {
+    type: String,
+    unique: true,
+    sparse: true
   },
   featured: {
     type: Boolean,
@@ -65,9 +107,17 @@ const ProductSchema = new mongoose.Schema({
   stockQuantity: {
     type: Number,
     default: 10
-  }
+  },
+  tags: [{
+    type: String
+  }]
 }, {
-  timestamps: true
+  timestamps: true,
+  suppressReservedKeysWarning: true
 });
+
+// Only keep these indexes (removed duplicate sku index)
+ProductSchema.index({ category: 1, subcategory: 1 });
+ProductSchema.index({ featured: 1 });
 
 export default mongoose.models.Product || mongoose.model('Product', ProductSchema);

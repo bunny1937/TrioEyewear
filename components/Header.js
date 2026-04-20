@@ -5,11 +5,13 @@ import { HiOutlineShoppingBag, HiOutlineSearch, HiOutlineMenu, HiOutlineX } from
 import { BsSunFill, BsMoonFill, BsEyeglasses } from 'react-icons/bs';
 import { useTheme } from '../context/ThemeContext';
 import styles from '../styles/Header.module.css';
+import { useCart } from '../context/CartContext';
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { theme, toggleTheme, mounted } = useTheme();
+const { totalCount, setIsCartOpen } = useCart();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -22,7 +24,6 @@ export default function Header() {
   const navItems = [
     { label: 'Home', href: '/' },
     { label: 'All Eyewear', href: '/products' },
-    { label: 'Power Glasses', href: '/products/power' },
     { label: 'Sunglasses', href: '/products/sunglasses' },
   ];
 
@@ -109,13 +110,18 @@ export default function Header() {
             <HiOutlineSearch />
           </motion.button>
 
-          <motion.button
-            className={styles.iconBtn}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-          >
-            <HiOutlineShoppingBag />
-          </motion.button>
+         <div className={styles.cartBtn}>
+  <motion.button
+    className={styles.iconBtn}
+    whileHover={{ scale: 1.1 }}
+    whileTap={{ scale: 0.9 }}
+    onClick={() => setIsCartOpen(true)}
+    aria-label="Open cart"
+  >
+    <HiOutlineShoppingBag />
+  </motion.button>
+  {totalCount > 0 && <span className={styles.cartCount}>{totalCount}</span>}
+</div>
 
           <motion.button
             className={`${styles.iconBtn} ${styles.menuBtn}`}

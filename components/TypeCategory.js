@@ -9,28 +9,56 @@ const types = [
     title: 'Aviator',
     count: '80+ Options',
     icon: <BsDiamond />,
-    href: '/products?type=aviator'
+    href: '/products/sunglasses?subcategory=aviator'
   },
   {
     id: 'wayfarer',
     title: 'Wayfarer',
     count: '65+ Options',
     icon: <BsHexagon />,
-    href: '/products?type=wayfarer'
+    href: '/products/sunglasses?subcategory=wayfarer'
   },
   {
     id: 'round',
     title: 'Round',
     count: '55+ Options',
     icon: <BsCircle />,
-    href: '/products?type=round'
+    href: '/products/sunglasses?subcategory=round'
   },
   {
     id: 'rectangle',
     title: 'Rectangle',
     count: '90+ Options',
     icon: <BsSquare />,
-    href: '/products?type=rectangle'
+    href: '/products/sunglasses?subcategory=rectangle'
+  },
+  {
+    id: 'square',
+    title: 'Square',
+    count: '70+ Options',
+    icon: <BsSquare />,
+    href: '/products/sunglasses?subcategory=square'
+  },
+  {
+    id: 'oval',
+    title: 'Oval',
+    count: '60+ Options',
+    icon: <BsCircle />,
+    href: '/products/sunglasses?subcategory=oval'
+  },
+  {
+    id: 'cat-eye',
+    title: 'Cat-Eye',
+    count: '45+ Options',
+    icon: <BsDiamond />,
+    href: '/products/sunglasses?subcategory=cat-eye'
+  },
+  {
+    id: 'oversized',
+    title: 'Oversized',
+    count: '50+ Options',
+    icon: <BsHexagon />,
+    href: '/products/sunglasses?subcategory=oversized'
   }
 ];
 
@@ -72,7 +100,7 @@ export default function TypeCategory() {
             <h2>Shop By Frame Type</h2>
             <p>Find the perfect frame shape for your face</p>
           </div>
-          <Link href="/products" className={styles.viewAllBtn}>
+          <Link href="/products/sunglasses" className={styles.viewAllBtn}>
             View All Types <BsArrowRight />
           </Link>
         </motion.div>

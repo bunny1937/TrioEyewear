@@ -1,10 +1,15 @@
-import { ThemeProvider } from '../context/ThemeContext';
 import '../styles/globals.css';
+import { ThemeProvider } from '../context/ThemeContext';
+import { CartProvider } from '../context/CartContext';
 
-export default function App({ Component, pageProps }) {
+function MyApp({ Component, pageProps }) {
   return (
     <ThemeProvider>
-      <Component {...pageProps} />
+      <CartProvider>
+        <Component {...pageProps} />
+      </CartProvider>
     </ThemeProvider>
   );
 }
+
+export default MyApp;

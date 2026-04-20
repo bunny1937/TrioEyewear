@@ -1,212 +1,396 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect,useCallback } from 'react';
 import Head from 'next/head';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  BsEyeglasses, BsGrid, BsBox, BsImage, BsGear, 
-  BsPlus, BsPencil, BsTrash, BsX, BsBoxArrowRight,
-  BsDatabase, BsCloudUpload, BsInfoCircle, BsShieldCheck
+  BsEyeglasses, BsBox,  BsBoxArrowRight, BsX,  BsCheckCircle, BsTrash, BsUpload,BsGrid,BsPencil
 } from 'react-icons/bs';
 import styles from '../../styles/Admin.module.css';
 
-const ADMIN_PASSWORD = 'admin123';
-
 export default function AdminDashboard() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState('products');
   const [products, setProducts] = useState([]);
   const [showModal, setShowModal] = useState(false);
-  const [editingProduct, setEditingProduct] = useState(null);
-  const [uploading, setUploading] = useState(false);
   const [usageData, setUsageData] = useState(null);
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    price: '',
-    originalPrice: '',
-    category: 'power',
-    subcategory: '',
-    gender: 'unisex',
-    frameShape: '',
-    isNew: false,
-    featured: false,
-    image: ''
-  });
 
-  useEffect(() => {
-    const loggedIn = sessionStorage.getItem('adminLoggedIn');
-    if (loggedIn === 'true') {
-      setIsLoggedIn(true);
-      fetchProducts();
-      fetchUsage();
-    }
-  }, []);
+  // Bulk upload states
+  const [bulkImages, setBulkImages] = useState([]);
+  const [uploadingBulk, setUploadingBulk] = useState(false);
 
-  const fetchUsage = async () => {
-    try {
+  const subcategoryOptions = {
+    sunglasses: ['aviator', 'wayfarer', 'round', 'square', 'cat-eye', 'oval', 'clubmaster', 'oversized'],
+  };
+
+  const frameMaterialOptions = ['Acetate', 'Metal', 'Titanium', 'Stainless Steel', 'Plastic', 'Wood', 'Carbon Fiber', 'Mixed'];
+  const lensTypeOptions = ['Single Vision', 'Progressive', 'Bifocal', 'Photochromic', 'Polarized', 'Anti-Reflective'];
+
+useEffect(() => {
+  fetchProducts();
+}, [fetchProducts]); // Re-fetch when URL params change
+
+const fetchProducts = useCallback(async () => {  try {
+    const res = await fetch('/api/products?limit=100');
+    const data = await res.json();
+    setProducts(data.products || []);
+  } catch (error) {
+    console.error('Error fetching products:', error);
+  }
+},[]);
+
+const fetchUsage = useCallback(async () => {
+      try {
       const res = await fetch('/api/admin/usage');
       const data = await res.json();
       if (data.success) setUsageData(data);
     } catch (error) {
       console.error('Error fetching usage:', error);
     }
-  };
+ }, []);
 
-  const handleImageUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    if (file.size > 350 * 1024) {
-      alert('File size exceeds 350KB limit.');
-      return;
+const checkAuth = useCallback(async () => {
+  try {
+    const res = await fetch('/api/admin/verify');
+    const data = await res.json();
+    if (data.success) {
+      setIsLoggedIn(true);
+      fetchProducts();
+      fetchUsage();
     }
+  } catch {
+    setIsLoggedIn(false);
+  }
+}, [fetchProducts, fetchUsage]);
 
-    setUploading(true);
-    const uploadFormData = new FormData();
-    uploadFormData.append('image', file);
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
+
+
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setError('');
 
     try {
-      const res = await fetch('/api/admin/upload', {
+      const res = await fetch('/api/admin/login', {
         method: 'POST',
-        body: uploadFormData,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
       });
+
       const data = await res.json();
       if (data.success) {
-        setFormData({ ...formData, image: data.secure_url });
+        setIsLoggedIn(true);
+        fetchProducts();
         fetchUsage();
       } else {
-        alert(data.message || 'Upload failed');
+        setError(data.message || 'Login failed');
       }
     } catch (error) {
-      alert('Upload error');
-    } finally {
-      setUploading(false);
+      setError('Login error');
     }
   };
 
-  const handleLogin = (e) => {
-    e.preventDefault();
-    if (password === ADMIN_PASSWORD) {
-      setIsLoggedIn(true);
-      sessionStorage.setItem('adminLoggedIn', 'true');
-      fetchProducts();
-      setError('');
-    } else {
-      setError('Invalid password');
-    }
-  };
-
-  const handleLogout = () => {
-    setIsLoggedIn(false);
-    sessionStorage.removeItem('adminLoggedIn');
-  };
-
-  const fetchProducts = async () => {
+  const handleLogout = async () => {
     try {
-      const res = await fetch('/api/products');
-      const data = await res.json();
-      setProducts(data.products || []);
+      await fetch('/api/admin/logout', { method: 'POST' });
+      setIsLoggedIn(false);
     } catch (error) {
-      console.error('Error fetching products:', error);
+      console.error('Logout error:', error);
     }
   };
 
-  const seedDatabase = async () => {
-    try {
-      const res = await fetch('/api/seed', { method: 'POST' });
-      const data = await res.json();
-      if (data.success) {
-        alert('Database seeded successfully!');
-        fetchProducts();
-      } else {
-        alert('Error seeding database: ' + data.error);
-      }
-    } catch (error) {
-      alert('Error seeding database');
-    }
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleBulkImageSelect = async (e) => {
+    const files = Array.from(e.target.files).slice(0, 10);
     
-    const productData = {
-      ...formData,
-      price: parseFloat(formData.price),
-      originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : undefined,
-      image: ''
-    };
+    const imageCards = files.map((file, index) => ({
+      id: `img-${Date.now()}-${index}`,
+      file,
+      preview: URL.createObjectURL(file),
+      uploadedUrl: null,
+      uploading: false,
+      progress: 0,
+      imageInfo: null,
+      formData: {
+        name: '',
+        description: '',
+        price: '',
+        originalPrice: '',
+        category: 'sunglasses',
+        subcategory: '',
+        gender: 'unisex',
+        frameShape: '',
+        frameMaterial: '',
+        frameColor: '',
+        lensColor: '',
+        lensType: '',
+        lensMaterial: '',
+        uvProtection: 'UV400',
+        polarized: false,
+        frameWidth: '',
+        lensWidth: '',
+        lensHeight: '',
+        bridgeWidth: '',
+        templeLength: '',
+        weight: '',
+        brand: '',
+        model: '',
+        sku: '',
+        isNew: false,
+        featured: false,
+        tags: ''
+      }
+    }));
+
+    setBulkImages(imageCards);
+    setShowModal(true);
+  };
+
+ const uploadSingleImage = async (imageCard, onProgress) => {
+  return new Promise(async (resolve, reject) => {
+    try {
+      const uploadFormData = new FormData();
+      uploadFormData.append('image', imageCard.file);
+      uploadFormData.append('category', imageCard.formData.category);
+      uploadFormData.append('subcategory', imageCard.formData.subcategory);
+
+      const xhr = new XMLHttpRequest();
+
+      // Track upload progress
+      xhr.upload.addEventListener('progress', (e) => {
+        if (e.lengthComputable) {
+          const percentComplete = Math.round((e.loaded / e.total) * 100);
+          onProgress(percentComplete);
+        }
+      });
+
+      xhr.addEventListener('load', () => {
+        if (xhr.status === 200) {
+          const data = JSON.parse(xhr.responseText);
+          resolve(data);
+        } else {
+          const error = JSON.parse(xhr.responseText);
+          reject(new Error(error.message || 'Upload failed'));
+        }
+      });
+
+      xhr.addEventListener('error', () => {
+        reject(new Error('Network error'));
+      });
+
+      xhr.open('POST', '/api/admin/upload');
+      xhr.send(uploadFormData);
+    } catch (error) {
+      reject(error);
+    }
+  });
+};
+
+const handleUploadAll = async () => {
+  setUploadingBulk(true);
+
+  for (let i = 0; i < bulkImages.length; i++) {
+    const image = bulkImages[i];
+    
+    if (!image.formData.name || !image.formData.subcategory) {
+      alert(`Please fill all required fields for image ${i + 1}`);
+      continue;
+    }
+
+    // Mark as uploading
+    setBulkImages(prev => prev.map((img, idx) => 
+      idx === i ? { ...img, uploading: true, progress: 0 } : img
+    ));
 
     try {
-      const url = editingProduct 
-        ? `/api/products/${editingProduct._id}`
-        : '/api/products';
-      
-      const res = await fetch(url, {
-        method: editingProduct ? 'PUT' : 'POST',
+      // Upload image with real-time progress
+      const uploadResult = await uploadSingleImage(image, (progress) => {
+        setBulkImages(prev => prev.map((img, idx) => 
+          idx === i ? { ...img, progress: Math.min(progress, 90) } : img
+        ));
+      });
+
+      if (!uploadResult.success) {
+        throw new Error(uploadResult.message);
+      }
+
+      // Update with uploaded URL
+      setBulkImages(prev => prev.map((img, idx) => 
+        idx === i ? { 
+          ...img, 
+          uploadedUrl: uploadResult.url,
+          imageInfo: uploadResult.imageInfo,
+          progress: 92
+        } : img
+      ));
+
+      // Prepare product data
+      const productData = {
+        ...image.formData,
+        price: parseFloat(image.formData.price),
+        originalPrice: image.formData.originalPrice ? parseFloat(image.formData.originalPrice) : undefined,
+        frameWidth: image.formData.frameWidth ? parseFloat(image.formData.frameWidth) : undefined,
+        lensWidth: image.formData.lensWidth ? parseFloat(image.formData.lensWidth) : undefined,
+        lensHeight: image.formData.lensHeight ? parseFloat(image.formData.lensHeight) : undefined,
+        bridgeWidth: image.formData.bridgeWidth ? parseFloat(image.formData.bridgeWidth) : undefined,
+        templeLength: image.formData.templeLength ? parseFloat(image.formData.templeLength) : undefined,
+        weight: image.formData.weight ? parseFloat(image.formData.weight) : undefined,
+        tags: image.formData.tags ? image.formData.tags.split(',').map(t => t.trim()) : [],
+        product_img: uploadResult.url
+      };
+
+      setBulkImages(prev => prev.map((img, idx) => 
+        idx === i ? { ...img, progress: 95 } : img
+      ));
+
+      // Save to database
+      const res = await fetch('/api/admin/products', {
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(productData)
       });
 
-      if (res.ok) {
-        setShowModal(false);
-        resetForm();
-        fetchProducts();
+      const data = await res.json();
+
+      if (data.success) {
+        // Complete progress
+        setBulkImages(prev => prev.map((img, idx) => 
+          idx === i ? { ...img, progress: 100 } : img
+        ));
+
+        // Remove after 1.5 seconds
+        setTimeout(() => {
+          setBulkImages(prev => {
+            const updated = prev.filter((_, idx) => idx !== i);
+            // If all done, close modal
+            if (updated.length === 0) {
+              setShowModal(false);
+              setUploadingBulk(false);
+              fetchProducts();
+              fetchUsage();
+            }
+            return updated;
+          });
+        }, 1500);
+      } else {
+        throw new Error(data.error);
       }
     } catch (error) {
-      console.error('Error saving product:', error);
+      alert(`Error processing image ${i + 1}: ${error.message}`);
+      setBulkImages(prev => prev.map((img, idx) => 
+        idx === i ? { ...img, uploading: false, progress: 0 } : img
+      ));
     }
-  };
 
-  const handleEdit = (product) => {
-    setEditingProduct(product);
-    setFormData({
-      name: product.name || '',
-      description: product.description || '',
-      price: product.price?.toString() || '',
-      originalPrice: product.originalPrice?.toString() || '',
-      category: product.category || 'power',
-      subcategory: product.subcategory || '',
-      gender: product.gender || 'unisex',
-      frameShape: product.frameShape || '',
-      isNew: product.isNew || false,
-      featured: product.featured || false
+    // Small delay between uploads
+    await new Promise(resolve => setTimeout(resolve, 500));
+  }
+
+  setUploadingBulk(false);
+  fetchProducts();
+  fetchUsage();
+};
+
+
+  const handleDeleteProduct = async (productId) => {
+  if (!confirm('Are you sure you want to delete this product?')) return;
+
+  try {
+    const res = await fetch(`/api/products/${productId}`, {
+      method: 'DELETE'
     });
-    setShowModal(true);
-  };
 
-  const handleDelete = async (id) => {
-    if (!confirm('Are you sure you want to delete this product?')) return;
-    
-    try {
-      const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
-      if (res.ok) {
-        fetchProducts();
-      }
-    } catch (error) {
-      console.error('Error deleting product:', error);
+    if (res.ok) {
+      alert('Product deleted successfully!');
+      fetchProducts();
+    } else {
+      alert('Failed to delete product');
     }
+  } catch (error) {
+    alert('Error deleting product');
+  }
+};
+
+const handleEditProduct = (product) => {
+  setEditingProduct(product);
+  setFormData({
+    name: product.name,
+    description: product.description,
+    price: product.price.toString(),
+    originalPrice: product.originalPrice?.toString() || '',
+    category: product.category,
+    subcategory: product.subcategory,
+    gender: product.gender || 'unisex',
+    frameShape: product.frameShape || '',
+    frameMaterial: product.frameMaterial || '',
+    frameColor: product.frameColor || '',
+    lensColor: product.lensColor || '',
+    lensType: product.lensType || '',
+    uvProtection: product.uvProtection || 'UV400',
+    polarized: product.polarized || false,
+    frameWidth: product.frameWidth?.toString() || '',
+    lensWidth: product.lensWidth?.toString() || '',
+    brand: product.brand || '',
+    model: product.model || '',
+    sku: product.sku || '',
+    isNew: product.isNew || false,
+    featured: product.featured || false,
+    tags: product.tags?.join(', ') || ''
+  });
+  setUploadedImageUrl(product.product_img);
+  setShowModal(true);
+};
+
+// const handleUpdateProduct = async (e) => {
+//   e.preventDefault();
+
+//   const productData = {
+//     ...formData,
+//     price: parseFloat(formData.price),
+//     originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : undefined,
+//     frameWidth: formData.frameWidth ? parseFloat(formData.frameWidth) : undefined,
+//     lensWidth: formData.lensWidth ? parseFloat(formData.lensWidth) : undefined,
+//     tags: formData.tags ? formData.tags.split(',').map(t => t.trim()) : [],
+//     product_img: uploadedImageUrl
+//   };
+
+//   try {
+//     const res = await fetch(`/api/products/${editingProduct._id}`, {
+//       method: 'PUT',
+//       headers: { 'Content-Type': 'application/json' },
+//       body: JSON.stringify(productData)
+//     });
+
+//     const data = await res.json();
+//     if (data.success) {
+//       alert('Product updated successfully!');
+//       setShowModal(false);
+//       setEditingProduct(null);
+//       resetForm();
+//       fetchProducts();
+//     } else {
+//       alert(data.error || 'Failed to update product');
+//     }
+//   } catch (error) {
+//     alert('Error updating product');
+//   }
+// };
+
+
+  const updateImageFormData = (imageId, field, value) => {
+    setBulkImages(prev => prev.map(img => 
+      img.id === imageId 
+        ? { ...img, formData: { ...img.formData, [field]: value } } 
+        : img
+    ));
   };
 
-  const resetForm = () => {
-    setEditingProduct(null);
-    setFormData({
-      name: '',
-      description: '',
-      price: '',
-      originalPrice: '',
-      category: 'power',
-      subcategory: '',
-      gender: 'unisex',
-      frameShape: '',
-      isNew: false,
-      featured: false
-    });
-  };
-
-  const openAddModal = () => {
-    resetForm();
-    setShowModal(true);
+  const removeImage = (imageId) => {
+    setBulkImages(prev => prev.filter(img => img.id !== imageId));
   };
 
   if (!isLoggedIn) {
@@ -222,28 +406,36 @@ export default function AdminDashboard() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
             >
-              <h1><BsEyeglasses /> Admin</h1>
-              <p>Enter password to access dashboard</p>
+              <h1><BsEyeglasses /> Admin Login</h1>
+              <p>Secure access with HTTP-only cookies</p>
               
               {error && <div className={styles.error}>{error}</div>}
               
               <form onSubmit={handleLogin}>
+                <div className={styles.formGroup}>
+                  <label>Email</label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="admin@trioeyewear.com"
+                    required
+                  />
+                </div>
                 <div className={styles.formGroup}>
                   <label>Password</label>
                   <input
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter admin password"
+                    placeholder="Enter password"
+                    required
                   />
                 </div>
                 <button type="submit" className={styles.loginBtn}>
-                  Login
+                  Login Securely
                 </button>
               </form>
-              <p style={{ marginTop: '1rem', fontSize: '0.85rem', color: 'var(--secondary)' }}>
-                Default password: admin123
-              </p>
             </motion.div>
           </div>
         </div>
@@ -264,54 +456,39 @@ export default function AdminDashboard() {
               <span>TrioEyewear</span>
             </div>
             <nav className={styles.sidebarNav}>
-              <div 
-                className={`${styles.navItem} ${activeTab === 'products' ? styles.active : ''}`}
-                onClick={() => setActiveTab('products')}
-              >
-                <span className={styles.navIcon}><BsBox /></span>
-                <span>Products</span>
-              </div>
-              <div 
-                className={`${styles.navItem} ${activeTab === 'categories' ? styles.active : ''}`}
-                onClick={() => setActiveTab('categories')}
-              >
-                <span className={styles.navIcon}><BsGrid /></span>
-                <span>Categories</span>
-              </div>
-              <div 
-                className={`${styles.navItem} ${activeTab === 'banners' ? styles.active : ''}`}
-                onClick={() => setActiveTab('banners')}
-              >
-                <span className={styles.navIcon}><BsImage /></span>
-                <span>Banners</span>
-              </div>
-              <div 
-                className={`${styles.navItem} ${activeTab === 'settings' ? styles.active : ''}`}
-                onClick={() => setActiveTab('settings')}
-              >
-                <span className={styles.navIcon}><BsGear /></span>
-                <span>Settings</span>
-              </div>
-            </nav>
+  <div 
+    className={`${styles.navItem} ${activeTab === 'products' ? styles.active : ''}`}
+    onClick={() => setActiveTab('products')}
+  >
+    <span className={styles.navIcon}><BsBox /></span>
+    <span>Products</span>
+  </div>
+  <div 
+    className={`${styles.navItem} ${activeTab === 'categories' ? styles.active : ''}`}
+    onClick={() => setActiveTab('categories')}
+  >
+    <span className={styles.navIcon}><BsGrid /></span>
+    <span>Categories</span>
+  </div>
+</nav>
+
           </aside>
 
           <main className={styles.mainContent}>
             <div className={styles.header}>
-              <h1>
-                {activeTab === 'products' && 'Products'}
-                {activeTab === 'categories' && 'Categories'}
-                {activeTab === 'banners' && 'Banners'}
-                {activeTab === 'settings' && 'Settings'}
-              </h1>
+              <h1>Products</h1>
               <div className={styles.headerActions}>
-                <button className={styles.addBtn} onClick={seedDatabase}>
-                  <BsDatabase /> Seed Data
-                </button>
-                {activeTab === 'products' && (
-                  <button className={styles.addBtn} onClick={openAddModal}>
-                    <BsPlus /> Add Product
-                  </button>
-                )}
+                <label className={styles.bulkUploadBtn}>
+                  <BsUpload /> Bulk Upload (Max 10)
+                  <input 
+                    type="file" 
+                    accept="image/*" 
+                    multiple 
+                    onChange={handleBulkImageSelect}
+                    style={{ display: 'none' }}
+                    disabled={uploadingBulk}
+                  />
+                </label>
                 <button className={styles.logoutBtn} onClick={handleLogout}>
                   <BsBoxArrowRight /> Logout
                 </button>
@@ -326,250 +503,315 @@ export default function AdminDashboard() {
               {usageData && (
                 <div className={`${styles.statCard} ${usageData.forecast.isBlocked ? styles.blocked : ''}`}>
                   <div className={styles.usageInfo}>
-                    <p>Usage: <strong>{usageData.forecast.maxPercent.toFixed(1)}%</strong></p>
+                    <p>Cloudinary: <strong>{usageData.forecast.maxPercent.toFixed(1)}%</strong></p>
                     <div className={styles.progressBar}>
                       <div 
                         className={styles.progressFill} 
                         style={{ 
                           width: `${usageData.forecast.maxPercent}%`,
-                          backgroundColor: usageData.forecast.maxPercent > 75 ? '#ff4d4d' : usageData.forecast.maxPercent > 50 ? '#ffad33' : '#4CAF50'
+                          backgroundColor: usageData.forecast.maxPercent > 75 ? '#ff4d4d' : '#4CAF50'
                         }}
                       ></div>
                     </div>
                   </div>
-                  <p className={styles.forecastText}>
-                    {usageData.forecast.isBlocked ? '🔴 UPLOAD BLOCKED (>75%)' : usageData.forecast.maxPercent > 50 ? '🟡 WARNING: Near Limit' : '🟢 SAFE'}
-                  </p>
                 </div>
               )}
             </div>
 
-            {activeTab === 'settings' && (
-              <div className={styles.settingsPanel}>
-                <h2>Cloudinary Governance Blueprint</h2>
-                <div className={styles.blueprintCard}>
-                  <p><BsShieldCheck /> <strong>Max Allowed:</strong> 75% of Free Tier</p>
-                  <p><BsInfoCircle /> <strong>Current Bandwidth:</strong> {usageData?.stats.bandwidth.toFixed(2)} MB</p>
-                  <p><BsInfoCircle /> <strong>Current Storage:</strong> {usageData?.stats.storage.toFixed(2)} MB</p>
-                  <p><BsInfoCircle /> <strong>Transformations:</strong> {usageData?.stats.transformations}</p>
-                  <div className={styles.forecastBox}>
-                    <h4>Forecast Panel</h4>
-                    <p>Estimating ~0.3MB bandwidth per view.</p>
-                    <p>1 upload adds 1 transformation + storage.</p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {activeTab === 'products' && (
-              <div className={styles.tableContainer}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th>Name</th>
-                      <th>Category</th>
-                      <th>Subcategory</th>
-                      <th>Price</th>
-                      <th>Actions</th>
+            <div className={styles.tableContainer}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                     <th>Stock</th>
+        <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {products.map((product) => (
+                    <tr key={product._id}>
+                      <td>
+                        {product.product_img && (
+                          <Image 
+                            src={product.product_img} 
+                            alt={product.name} 
+                            width={50} 
+                            height={50}
+                            style={{ borderRadius: '8px' }}
+                          />
+                        )}
+                      </td>
+                      <td>{product.name}</td>
+                      <td>
+                        <span className={styles.badge}>
+                          {product.category} / {product.subcategory}
+                        </span>
+                      </td>
+                      <td>${product.price}</td>
+                       <td>
+            <span className={product.inStock ? styles.inStock : styles.outOfStock}>
+              {product.inStock ? 'In Stock' : 'Out of Stock'}
+            </span>
+          </td>
+          <td>
+            <div className={styles.actionBtns}>
+              <button 
+                className={styles.editBtn}
+                onClick={() => handleEditProduct(product)}
+              >
+                <BsPencil /> Edit
+              </button>
+              <button 
+                className={styles.deleteBtn}
+                onClick={() => handleDeleteProduct(product._id)}
+              >
+                <BsTrash /> Delete
+              </button>
+            </div>
+          </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {products.map((product) => (
-                      <tr key={product._id || product.id}>
-                        <td>{product.name}</td>
-                        <td>
-                          <span className={`${styles.badge} ${product.category === 'power' ? styles.badgePower : styles.badgeSunglasses}`}>
-                            {product.category}
-                          </span>
-                        </td>
-                        <td>{product.subcategory}</td>
-                        <td>${product.price}</td>
-                        <td>
-                          <div className={styles.actionBtns}>
-                            <button 
-                              className={`${styles.actionBtn} ${styles.editBtn}`}
-                              onClick={() => handleEdit(product)}
-                            >
-                              <BsPencil />
-                            </button>
-                            <button 
-                              className={`${styles.actionBtn} ${styles.deleteBtn}`}
-                              onClick={() => handleDelete(product._id)}
-                            >
-                              <BsTrash />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </main>
         </div>
 
         <AnimatePresence>
-          {showModal && (
+          {showModal && bulkImages.length > 0 && (
             <motion.div 
               className={styles.modal}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setShowModal(false)}
             >
               <motion.div 
-                className={styles.modalContent}
+                className={styles.bulkModalContent}
                 initial={{ scale: 0.9, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.9, opacity: 0 }}
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className={styles.modalHeader}>
-                  <h2>{editingProduct ? 'Edit Product' : 'Add New Product'}</h2>
+                  <h2>Bulk Product Upload ({bulkImages.length} images)</h2>
                   <button className={styles.closeBtn} onClick={() => setShowModal(false)}>
                     <BsX />
                   </button>
                 </div>
 
-                <form onSubmit={handleSubmit}>
-                  <div className={styles.formGroup}>
-                    <label>Product Image (Max 350KB, WebP only)</label>
-                    <div className={styles.imageUploadArea}>
-                      {formData.image ? (
-                        <div className={styles.previewContainer}>
-                          <img src={formData.image} alt="Preview" className={styles.imagePreview} />
-                          <button type="button" onClick={() => setFormData({...formData, image: ''})} className={styles.removeImg}>Remove</button>
-                        </div>
-                      ) : (
-                        <label className={styles.uploadPlaceholder}>
-                          <input type="file" accept="image/*" onChange={handleImageUpload} hidden disabled={uploading} />
-                          <BsCloudUpload />
-                          <span>{uploading ? 'Uploading...' : 'Click to upload'}</span>
-                        </label>
-                      )}
-                    </div>
-                  </div>
+                <p className={styles.bulkInstruction}>
+                  📸 Fill details for each product below. Click &quot;Upload All Products&quot; when ready.
+                </p>
 
-                  <div className={styles.formGroup}>
-                    <label>Product Name</label>
-                    <input
-                      type="text"
-                      value={formData.name}
-                      onChange={(e) => setFormData({...formData, name: e.target.value})}
-                      required
+                <div className={styles.bulkCardsGrid}>
+                  {bulkImages.map((imageCard, idx) => (
+                    <BulkProductCard
+                      key={imageCard.id}
+                      imageCard={imageCard}
+                      index={idx}
+                      subcategoryOptions={subcategoryOptions}
+                      frameMaterialOptions={frameMaterialOptions}
+                      lensTypeOptions={lensTypeOptions}
+                      updateFormData={updateImageFormData}
+                      removeImage={removeImage}
                     />
-                  </div>
+                  ))}
+                </div>
 
-                  <div className={styles.formGroup}>
-                    <label>Description</label>
-                    <input
-                      type="text"
-                      value={formData.description}
-                      onChange={(e) => setFormData({...formData, description: e.target.value})}
-                      required
-                    />
-                  </div>
-
-                  <div className={styles.formRow}>
-                    <div className={styles.formGroup}>
-                      <label>Price ($)</label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={formData.price}
-                        onChange={(e) => setFormData({...formData, price: e.target.value})}
-                        required
-                      />
-                    </div>
-                    <div className={styles.formGroup}>
-                      <label>Original Price ($)</label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={formData.originalPrice}
-                        onChange={(e) => setFormData({...formData, originalPrice: e.target.value})}
-                      />
-                    </div>
-                  </div>
-
-                  <div className={styles.formRow}>
-                    <div className={styles.formGroup}>
-                      <label>Category</label>
-                      <select
-                        value={formData.category}
-                        onChange={(e) => setFormData({...formData, category: e.target.value})}
-                      >
-                        <option value="power">Power Glasses</option>
-                        <option value="sunglasses">Sunglasses</option>
-                      </select>
-                    </div>
-                    <div className={styles.formGroup}>
-                      <label>Subcategory</label>
-                      <input
-                        type="text"
-                        value={formData.subcategory}
-                        onChange={(e) => setFormData({...formData, subcategory: e.target.value})}
-                        placeholder="e.g., progressive, aviator"
-                      />
-                    </div>
-                  </div>
-
-                  <div className={styles.formRow}>
-                    <div className={styles.formGroup}>
-                      <label>Gender</label>
-                      <select
-                        value={formData.gender}
-                        onChange={(e) => setFormData({...formData, gender: e.target.value})}
-                      >
-                        <option value="unisex">Unisex</option>
-                        <option value="men">Men</option>
-                        <option value="women">Women</option>
-                      </select>
-                    </div>
-                    <div className={styles.formGroup}>
-                      <label>Frame Shape</label>
-                      <input
-                        type="text"
-                        value={formData.frameShape}
-                        onChange={(e) => setFormData({...formData, frameShape: e.target.value})}
-                        placeholder="e.g., round, square"
-                      />
-                    </div>
-                  </div>
-
-                  <div className={styles.formRow}>
-                    <div className={styles.formGroup}>
-                      <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <input
-                          type="checkbox"
-                          checked={formData.isNew}
-                          onChange={(e) => setFormData({...formData, isNew: e.target.checked})}
-                        />
-                        Mark as New
-                      </label>
-                    </div>
-                    <div className={styles.formGroup}>
-                      <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <input
-                          type="checkbox"
-                          checked={formData.featured}
-                          onChange={(e) => setFormData({...formData, featured: e.target.checked})}
-                        />
-                        Featured Product
-                      </label>
-                    </div>
-                  </div>
-
-                  <button type="submit" className={styles.submitBtn}>
-                    {editingProduct ? 'Update Product' : 'Add Product'}
+                <div className={styles.bulkActions}>
+                  <button 
+                    className={styles.uploadAllBtn}
+                    onClick={handleUploadAll}
+                    disabled={uploadingBulk || bulkImages.length === 0}
+                  >
+                    {uploadingBulk ? 'Uploading...' : `Upload All Products (${bulkImages.length})`}
                   </button>
-                </form>
+                </div>
               </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
     </>
+  );
+}
+
+function BulkProductCard({ imageCard, index, subcategoryOptions, frameMaterialOptions,  updateFormData, removeImage }) {
+  const formData = imageCard.formData;
+
+  return (
+    <div className={styles.bulkCard}>
+      <div className={styles.bulkCardHeader}>
+        <span>Product #{index + 1}</span>
+        {!imageCard.uploading && (
+          <button 
+            className={styles.removeCardBtn}
+            onClick={() => removeImage(imageCard.id)}
+          >
+            <BsTrash />
+          </button>
+        )}
+      </div>
+
+      <div className={styles.bulkImagePreview}>
+        <Image 
+          src={imageCard.preview} 
+          alt={`Product ${index + 1}`} 
+          width={150} 
+          height={150}
+          style={{ borderRadius: '8px' }}
+        />
+        {imageCard.uploading && (
+          <div className={styles.uploadProgress}>
+            <div className={styles.progressBarSmall}>
+              <div 
+                className={styles.progressFillSmall} 
+                style={{ width: `${imageCard.progress}%` }}
+              ></div>
+            </div>
+            <p>{imageCard.progress}%</p>
+          </div>
+        )}
+        {imageCard.progress === 100 && (
+          <div className={styles.uploadSuccess}>
+            <BsCheckCircle size={30} color="green" />
+          </div>
+        )}
+      </div>
+
+      {!imageCard.uploading && (
+        <div className={styles.bulkForm}>
+          <input
+            type="text"
+            placeholder="Product Name *"
+            value={formData.name}
+            onChange={(e) => updateFormData(imageCard.id, 'name', e.target.value)}
+            className={styles.inputSmall}
+          />
+
+          <textarea
+            placeholder="Description *"
+            value={formData.description}
+            onChange={(e) => updateFormData(imageCard.id, 'description', e.target.value)}
+            rows={2}
+            className={styles.inputSmall}
+          />
+
+          <div className={styles.row2}>
+            <input
+              type="number"
+              placeholder="Price *"
+              value={formData.price}
+              onChange={(e) => updateFormData(imageCard.id, 'price', e.target.value)}
+              className={styles.inputSmall}
+            />
+            <input
+              type="number"
+              placeholder="Original Price"
+              value={formData.originalPrice}
+              onChange={(e) => updateFormData(imageCard.id, 'originalPrice', e.target.value)}
+              className={styles.inputSmall}
+            />
+          </div>
+
+          <div className={styles.row2}>
+            <select
+              value={formData.category}
+              onChange={(e) => updateFormData(imageCard.id, 'category', e.target.value)}
+              className={styles.inputSmall}
+            >
+              <option value="sunglasses">Sunglasses</option>
+            </select>
+
+            <select
+              value={formData.subcategory}
+              onChange={(e) => updateFormData(imageCard.id, 'subcategory', e.target.value)}
+              className={styles.inputSmall}
+            >
+              <option value="">Subcategory *</option>
+              {subcategoryOptions[formData.category]?.map(sub => (
+                <option key={sub} value={sub}>{sub}</option>
+              ))}
+            </select>
+          </div>
+
+          <select
+            value={formData.gender}
+            onChange={(e) => updateFormData(imageCard.id, 'gender', e.target.value)}
+            className={styles.inputSmall}
+          >
+            <option value="unisex">Unisex</option>
+            <option value="men">Men</option>
+            <option value="women">Women</option>
+          </select>
+
+          <input
+            type="text"
+            placeholder="Frame Shape"
+            value={formData.frameShape}
+            onChange={(e) => updateFormData(imageCard.id, 'frameShape', e.target.value)}
+            className={styles.inputSmall}
+          />
+
+          <select
+            value={formData.frameMaterial}
+            onChange={(e) => updateFormData(imageCard.id, 'frameMaterial', e.target.value)}
+            className={styles.inputSmall}
+          >
+            <option value="">Frame Material</option>
+            {frameMaterialOptions.map(mat => (
+              <option key={mat} value={mat}>{mat}</option>
+            ))}
+          </select>
+
+          <div className={styles.row2}>
+            <input
+              type="text"
+              placeholder="Frame Color"
+              value={formData.frameColor}
+              onChange={(e) => updateFormData(imageCard.id, 'frameColor', e.target.value)}
+              className={styles.inputSmall}
+            />
+            <input
+              type="text"
+              placeholder="Lens Color"
+              value={formData.lensColor}
+              onChange={(e) => updateFormData(imageCard.id, 'lensColor', e.target.value)}
+              className={styles.inputSmall}
+            />
+          </div>
+
+          <div className={styles.checkboxRow}>
+            <label>
+              <input
+                type="checkbox"
+                checked={formData.isNew}
+                onChange={(e) => updateFormData(imageCard.id, 'isNew', e.target.checked)}
+              />
+              New
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={formData.featured}
+                onChange={(e) => updateFormData(imageCard.id, 'featured', e.target.checked)}
+              />
+              Featured
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={formData.polarized}
+                onChange={(e) => updateFormData(imageCard.id, 'polarized', e.target.checked)}
+              />
+              Polarized
+            </label>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

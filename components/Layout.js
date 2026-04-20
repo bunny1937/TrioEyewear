@@ -1,12 +1,14 @@
 import Header from './Header';
 import Footer from './Footer';
+import CartDrawer from './CartDrawer';
 
-export default function Layout({ children, showFooter = true }) {
+export default function Layout({ children }) {
   return (
     <>
       <Header />
+      <CartDrawer />
       <main>{children}</main>
-      {showFooter && <Footer />}
+      <Footer />
     </>
   );
 }
