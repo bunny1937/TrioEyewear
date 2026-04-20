@@ -7,9 +7,7 @@ export default async function handler(req, res) {
 
   try {
     await dbConnect();
-  } catch (error) {
-    return res.status(500).json({ success: false, message: 'Database not connected' });
-  }
+  
 
   switch (method) {
     case 'GET':
@@ -54,5 +52,14 @@ export default async function handler(req, res) {
     default:
       res.setHeader('Allow', ['GET', 'PUT', 'DELETE']);
       res.status(405).end(`Method ${method} Not Allowed`);
+  }
+   } catch (error) {
+    console.error('❌ API ERROR:', error);
+
+    // REAL error response (not fake empty data)
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
   }
 }
